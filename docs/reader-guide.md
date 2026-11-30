@@ -1,12 +1,30 @@
 # Reading with pdfpal
 
-Start with the [PDF quickstart](../README.md#read-a-pdf) to create a project and import a paper. This guide covers the current PDF reader; [Kindle capture](../extension/README.md#capture-a-passage) has its own workflow.
+This guide covers the current PDF reader; [Kindle capture](../extension/README.md#capture-a-passage) has its own workflow. [Install pdfpal](../README.md#install) first.
+
+## Read a PDF
+
+1. Click **New Project** and give it a title.
+2. Click **Add Source** and search by title, paste a paper URL (arXiv, OpenReview, ACL Anthology, PMLR, a DOI link, or a direct `.pdf`), or choose **Upload PDF** to import a local file up to 25 MB.
+3. Open the source, select the passage you're stuck on to ask about it, or save it as a highlight.
+4. Switch to the **Notes** tab and write what you understood in your own words as a markdown note; it renders as you read it back.
+5. Ask a question across every source in the project from **Project Chat**.
+
+## Sources and discovery
+
+- **Paper search**: search OpenAlex by title, one click to add.
+- **Related papers**: references and citations from Semantic Scholar, with an OpenAlex fallback when needed, one click to add.
+- **Smart PDF resolver**: paste any URL: arXiv, OpenReview, ACL Anthology, PMLR, a DOI link, or a direct `.pdf`; tracking params stripped automatically.
+- **Project-wide full-text search**: SQLite FTS5 across every already-indexed source.
+- **Managed local copies**: PDFs are copied locally; falls back to the source URL if a managed copy is deleted.
 
 ## Selections, questions and highlights
 
 Select a passage of three or more words to open the action menu. **Explain** opens reader chat and immediately asks your selected assistant to explain the passage in plain language using its page context. **Ask…** attaches the passage so you can write your own question, **Highlight** saves it, and **Explain visually** starts a [visual explanation](visual-explanations.md). A selection spanning a page break is highlighted as separate rectangles on each page. The project **Highlights** view groups saved annotations by source and opens their reading context.
 
 Questions about a selected passage use the selection's page and neighboring pages when available, plus relevant indexed passages. This improves context around formulas and definitions; it does not send the entire project or guarantee a correct answer. Reading calls disable the assistant's shell and web tools. Use **Related** or paper search for discovery, or have an external research agent collect sources first.
+
+Each paper has its own chat, with persistent conversation history restored across sessions; answers render math (KaTeX). Answers use retrieved local text and the assistant’s background knowledge.
 
 In the desktop app, open **AI settings** to choose a default model for Claude Code or Codex. Choose **Automatic** to let the assistant pick, or enter a custom model ID your account can use. ChatGPT lists the models available to your connected account.
 
@@ -32,4 +50,11 @@ In **Reading preferences**, **Dark pages** under **Appearance** changes the page
 
 Reading progress restores the last page for each source. After following an internal PDF reference link, **Back to citation** returns to the previous position and zoom. Repeated reference jumps can be retraced in order. This control is separate from the desktop's back/forward reading history.
 
-Drag the divider to resize the PDF and chat/notes panes. Per-source conversations persist locally, and **Notes** lets you save your own Markdown explanation. [Backups](backup-recovery.md) preserve the full library; [optional cloud sync](firebase-setup.md) has a narrower scope and separate consent controls.
+The split-pane reader shows the PDF viewer on the left and chat, notes and related papers on the right. Drag the divider to resize the PDF and chat/notes panes. Per-source conversations persist locally, and **Notes** lets you save your own Markdown explanation. [Backups](backup-recovery.md) preserve the full library; [optional cloud sync](firebase-setup.md) has a narrower scope and separate consent controls.
+
+## Projects, collections and notes
+
+- **Projects**: workspaces for a research topic: sources, notes, chat history.
+- **Collections**: organize sources in nested folders with drag-and-drop and Expand/Collapse All. Use **Sort by** to order papers by import date or title in either direction. Each collection and Unfiled remembers its own choice on this device.
+- **Notes**: markdown notes at the project or source level, rendered by default, edit in place.
+- **Highlights**: every annotation across a project, grouped by source, one click back to context, with **Create post** or **Open post** on each one.

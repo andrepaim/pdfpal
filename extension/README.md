@@ -13,10 +13,10 @@ npm ci
 npm start
 ```
 
-1. In pdfpal, choose **Extension** from the projects home or **Kindle extension** from a project.
+1. Start pdfpal. In the Windows or Linux desktop app, choose **pdfpal menu → Kindle extension**. In the browser reader, choose **Extension** on the projects home page (or **Kindle extension** in a project).
 2. Click **Download Chrome extension** and extract the ZIP to a folder you will keep.
 3. Open `chrome://extensions` in desktop Chrome, enable **Developer mode**, choose **Load unpacked**, and select the extracted folder containing `manifest.json`.
-4. Pin **pdfpal Kindle Companion** to the toolbar. Open Kindle for Web and refresh an already-open book tab.
+4. Pin **pdfpal Kindle Companion** to the toolbar. Open your book in [Kindle for Web](https://read.amazon.com/) and refresh an already-open book tab.
 5. Click the toolbar icon to open the panel. This action also grants screenshot permission for region capture.
 
 `npm ci` builds the reader and matching companion through the prepare hook. After editing source, run `npm run build`. Contributors can load `extension/dist` directly after the root build. The archive is generated at `extension/package/companion.zip`; no manual packaging step is needed.
@@ -42,7 +42,7 @@ The pinned ID is `billjanehfdgcakkbbefbjobocjlinen`. Keep the checked-in manifes
 3. In the local browser tab, review the access description and click **Allow connection**.
 4. Return to Kindle and choose a project. A single project is selected automatically; an empty library offers **Create project**.
 
-The request expires after five minutes. You can close the panel during approval and reopen it to finish. **Open approval tab** reopens a lost tab, **Cancel** stops the request, and **Retry** reconnects after a stopped server. Normal reloads, browser restarts, and updates keep the same connection and conversations.
+No pairing code is needed for this flow. The request expires after five minutes. You can close the panel during approval and reopen it to finish. **Open approval tab** reopens a lost tab, **Cancel** stops the request, and **Retry** reconnects after a stopped server. Normal reloads, browser restarts, and updates keep the same connection and conversations.
 
 For a different server port, expand **Address & manual pairing** and enter the address shown on pdfpal's Extension page. Only HTTP loopback addresses (`127.0.0.1` or `localhost`) are accepted. Disconnect before switching an established connection to another server.
 

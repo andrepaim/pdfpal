@@ -17,7 +17,7 @@ The current engineering installer is unsigned, so Windows may show an unknown-pu
 
 Version 2.6 adds an integrated dark title bar on Windows. Native minimize/maximize/close, title-bar dragging, resizing, Snap and Alt+F4 remain Windows controls. Click the top-left menu (or press **F10**) for AI settings, Cloud library, Backups & recovery, Privacy & diagnostics, the Kindle extension, software updates and Quit. Cloud also has a direct button at the top right. These replace the floating desktop settings buttons.
 
-Press **Ctrl+K** to find and open a project; use arrows and Enter to choose one, or Escape to close. **Alt+Left/Right** navigates reading history within the local reader. **Ctrl+,** opens AI settings; **F11** toggles full screen. **Ctrl+Q** quits through the same save/cancellation safeguards as the tray. The standard browser interface keeps its own layout.
+Press **Ctrl+K** to find and open a project; use arrows and Enter to choose one, or Escape to close. The back/forward buttons retrace your reading history, and **Alt+Left/Right** navigates reading history within the local reader. **Ctrl+,** opens AI settings; **F11** toggles full screen. **Ctrl+Q** quits through the same save/cancellation safeguards as the tray. The standard browser interface keeps its own layout.
 
 ## Windows tray
 

@@ -1,6 +1,6 @@
 # pdfpal documentation
 
-Start with the [project README](../README.md) for installation, a PDF/Kindle walkthrough and CLI examples. This index describes features merged into the default branch, `master`. A feature branch or a roadmap checkbox is not a released feature. Desktop versions live in [`desktop/version.json`](../desktop/version.json); the source/npm version is independent.
+Start with the [project README](../README.md) for installation, a short walkthrough and the limits to know first. This index describes features merged into the default branch, `master`. A feature branch or a roadmap checkbox is not a released feature. Desktop versions live in [`desktop/version.json`](../desktop/version.json); the source/npm version is independent.
 
 ## Reading and managing a library
 
@@ -9,6 +9,8 @@ Start with the [project README](../README.md) for installation, a PDF/Kindle wal
 | Install and use the Windows desktop preview | [Windows quickstart](windows-quickstart.md) |
 | Build/install the x86-64 Debian desktop engineering preview | [Linux quickstart](linux-quickstart.md) |
 | Run the CLI and browser reader on Linux/WSL | [Source installation](../README.md#linux-and-wsl), [CLI skill reference](../skills/pdfpal-cli/SKILL.md) |
+| Use the standalone CLI, link the `pdfpal` command and install the agent skill | [Command line and agent skill](cli.md) |
+| Find the library folder, override it, or set configuration variables | [Library folder and configuration](configuration.md) |
 | Step through a visual explanation, save it or export it | [Visual explanations](visual-explanations.md) |
 | Turn a highlight, a region or a whole paper into a post | [Sharing posts](share-posts.md) |
 | Define an English word without an AI request | [Offline dictionary](reader-guide.md#offline-dictionary) |
@@ -26,7 +28,8 @@ The current desktop targets are Windows x64 and a Linux x86-64 engineering previ
 
 | Task | Guide |
 | --- | --- |
-| Understand services, storage, commands and constraints | [Developer guide](../CLAUDE.md), [architecture](../README.md#architecture) |
+| Understand services, storage, commands and constraints | [Developer guide](../CLAUDE.md), [architecture](architecture.md) |
+| Run the tests and build from source | [Development and tests](development.md) |
 | Build and validate desktop packages | [Desktop guide](../desktop/README.md) |
 | Publish Windows and Linux together | [Coordinated desktop release pipeline](windows-release-pipeline.md) |
 | Run the Windows beta field-test kit | [Observer guide](windows-beta-guide.md), [M4 measurements](windows-m4-results.md) |

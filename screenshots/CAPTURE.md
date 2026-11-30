@@ -6,6 +6,17 @@ The README leads with a demo video. The still images described further down were
 
 The video shows one reading session in the browser reader built from `master` at `1b8b33c` (2.8.0-beta.7). The desktop app hosts the same reader; the video does not show native Windows or Linux window decorations. The file is hosted as a GitHub attachment and is not in this repository.
 
+| In the video | What happens |
+| --- | --- |
+| [**Find**](../docs/reader-guide.md#sources-and-discovery) | Search for a paper by title and add it to a project organized into collections. |
+| [**Ask**](../docs/reader-guide.md#selections-questions-and-highlights) | Select the decoder-masking passage in §3.1 and ask why the inputs are shifted too. The answer works through a short target sequence. |
+| [**Visualize**](../docs/visual-explanations.md) | Choose **Explain visually** on the √dₖ scaling sentence in §3.2.1 and step through the explanation. |
+| [**Keep**](../docs/reader-guide.md#projects-collections-and-notes) | Save a highlight and write what you understood as a Markdown note. |
+| [**Share**](../docs/share-posts.md) | Turn the highlight into a LinkedIn post built around your own take, then the whole paper into an Instagram carousel. |
+| [**Connect**](../docs/reader-guide.md#selections-questions-and-highlights) | Ask one question across several papers in project chat. |
+
+Not in the video: the [offline dictionary](../docs/reader-guide.md#offline-dictionary), [related papers](../docs/reader-guide.md#sources-and-discovery), the [Kindle companion](../extension/README.md) and [backups](../docs/backup-recovery.md). To step through a visual explanation without installing anything, download the [exported example](9-visual-explanation.html), which works offline.
+
 **What is real.** Every click, drag, scroll and keystroke was performed in the running app by a Playwright script. The seven AI results are live, unedited Codex CLI output, one request each, with no retakes: the decoder-masking answer, the visual explanation, the LinkedIn post and its rewrite around a take, the paper post and its rewrite for Instagram, and the project chat answer. Paper search results came from the live discovery service. No API responses, application markup or styles were replaced.
 
 **The library.** An isolated temporary library holds four sample projects with 32 public arXiv papers: *Transformer Architecture* (three collections), *Harness Engineering*, *Retrieval-Augmented Generation* and *Diffusion Models*. Thirty-one were imported beforehand through the CLI; *Attention Is All You Need* (v7) is added on camera through paper search. Project descriptions, the Markdown note and the "Your take" line are sample content. No personal library or account settings were read.
