@@ -2,7 +2,7 @@
 
 Turn something from a PDF into a post for LinkedIn, X or Instagram: an image made from the paper's own page, and a draft text built around your point of view. Your configured assistant writes the words; the image is drawn on your computer. Posts are made from PDF sources.
 
-Start from the [project README](../README.md#share-what-you-read) for a summary.
+Start from the [project README](../README.md#what-pdfpal-puts-beside-the-page) for a summary.
 
 ## From a highlight
 
