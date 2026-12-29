@@ -26,6 +26,7 @@ One reading session with [*Attention Is All You Need*](https://arxiv.org/pdf/170
 ## What pdfpal puts beside the page
 
 - **Find papers.** Search OpenAlex by title, paste a paper URL (arXiv, OpenReview, ACL Anthology, PMLR, a DOI link, or a direct `.pdf`), or upload a local PDF. **Related** lists references and citations from Semantic Scholar, with an OpenAlex fallback. [Sources and discovery →](docs/reader-guide.md#sources-and-discovery)
+- **Follow an idea.** The **Ideas** tab maps where each main idea of a paper came from and which later papers took it further, with the sentence behind every link. [How it works →](docs/reader-guide.md#where-a-papers-ideas-come-from)
 - **Ask about a passage.** Select the passage you're stuck on and choose **Explain** for a plain-language explanation, or **Ask…** to write your own question. Each paper keeps its own conversation, with math rendered. [Reader guide →](docs/reader-guide.md#selections-questions-and-highlights)
 - **Ask across papers.** **Project Chat** asks across every source in a project; toggle sources or scope it to one collection. [Project chat →](docs/reader-guide.md#selections-questions-and-highlights)
 - **Explain visually.** Choose **Explain visually** on a selection, or type `/visual <concept>`. Your assistant supplies the content; pdfpal lays out the figures and reveals them in steps. Save the result to a note or export an HTML file that works offline. [Visual explanations →](docs/visual-explanations.md) · [Exported example](screenshots/9-visual-explanation.html)
@@ -113,8 +114,8 @@ Your library, notes, highlights, and chat history are stored locally in `~/.pdfp
 
 | Connection | Used for |
 | --- | --- |
-| Your AI provider | Answers, explanations and post drafts. Relevant context goes to the provider when you ask for help. |
-| OpenAlex and Semantic Scholar | Paper search, related papers and clean titles for arXiv/DOI links |
+| Your AI provider | Answers, explanations, idea maps and post drafts. Making an idea map sends the paper’s text, references and selected citation context to the provider. |
+| OpenAlex and Semantic Scholar | Paper search, related papers, later papers in idea maps and clean titles for arXiv/DOI links |
 | Paper URLs you add | Downloading the PDF |
 | Google account, optional | Cloud library sync: projects, source metadata, nested collections, notes, highlights and reading progress; saved conversations only with separate consent |
 | Firebase error reports, optional | Allowlisted codes, versions, platform and timings; off by default |

@@ -18,6 +18,26 @@ This guide covers the current PDF reader; [Kindle capture](../extension/README.m
 - **Project-wide full-text search**: SQLite FTS5 across every already-indexed source.
 - **Managed local copies**: PDFs are copied locally; falls back to the source URL if a managed copy is deleted.
 
+## Where a paper's ideas come from
+
+Open a PDF, choose **Ideas** beside **Related**, select an assistant and click **Map the ideas**. Pick an idea to follow its branches from top to bottom.
+
+- **Came from** shows earlier works the paper draws on. Open a row to see how the authors used a work and read the supporting passage. pdfpal checks the title or author and year against the bibliography, falling back to the paper’s text when it cannot find a reference list.
+- **Show passage** reveals the authors’ own words about the selected idea. Click a page number to jump to that page in the PDF.
+- **Led to** shows how later papers developed or challenged the idea. Open a row to read the sentence in which the later paper cites this one.
+
+Dashed branches with hollow dots mark less certain connections. **Related work** means the authors describe a similarity. **Weak evidence** means the sentence may only mention the idea or may leave the cited paper unclear. Check the passages before relying on the assistant’s interpretation.
+
+Choose **Open in pdfpal** for a paper marked **In your library**. When a link is available, you can also open a paper online or add it to your project. Opening **Related** can supply missing links for earlier works.
+
+### What gets sent and saved
+
+Making a map sends the paper’s extracted text and references to your assistant. pdfpal looks up the title or paper identifier on Semantic Scholar. For widely cited papers it samples citations across years. Your assistant reviews up to 60 candidates with citing sentences and receives short excerpts of available abstracts. The map can miss relevant work, especially when citing sentences are unavailable.
+
+The first half appears while pdfpal looks for later papers. **Cancel** keeps any finished work. If the lookup fails, **Try again** searches for later papers using the ideas already saved. A [Semantic Scholar key](configuration.md) can help with rate limits.
+
+pdfpal keeps one map per paper in the local library and includes it in [library backups](backup-recovery.md). Maps stay off cloud sync. Opening a saved map makes no new assistant or Semantic Scholar request. **Make the map again** requests a replacement.
+
 ## Selections, questions and highlights
 
 Select a passage of three or more words to open the action menu. **Explain** opens reader chat and immediately asks your selected assistant to explain the passage in plain language using its page context. **Ask…** attaches the passage so you can write your own question, **Highlight** saves it, and **Explain visually** starts a [visual explanation](visual-explanations.md). A selection spanning a page break is highlighted as separate rectangles on each page. The project **Highlights** view groups saved annotations by source and opens their reading context.

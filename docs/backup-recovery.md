@@ -4,7 +4,7 @@ Open **pdfpal menu → Backups & recovery** in the Windows or Linux desktop app,
 
 ## Save and move a full library
 
-**Back up now** saves the database and managed PDF files together. This includes notes, highlights, saved conversations, extracted text, interactive visual definitions, Kindle history and Recently deleted entries. It excludes your Google refresh token, ChatGPT account credentials, and machine configuration. Backups contain your private research and conversations; protect the backup folder accordingly. They are not encrypted by pdfpal.
+**Back up now** saves the database and managed PDF files together. This includes notes, highlights, saved conversations, extracted text, interactive visual definitions, idea maps, Kindle history and Recently deleted entries. It excludes your Google refresh token, ChatGPT account credentials, and machine configuration. Backups contain your private research and conversations; protect the backup folder accordingly. They are not encrypted by pdfpal.
 
 Automatic backups default to daily while pdfpal is open. Choose every six hours, daily or weekly, and keep 2–30 scheduled copies (default seven). Manual copies and safety copies made before recovery are kept until you remove them. The two newest complete scheduled copies are preserved even when newer scheduled copies are partial.
 

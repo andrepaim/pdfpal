@@ -193,6 +193,26 @@ test('version 8 upgrade keeps credentials and visual ownership and runs only onc
   finally { cleanup(config, reopened) }
 })
 
+test('version 17 upgrade adds idea maps to a version 16 library and backs it up once', () => {
+  const config = testConfig(), before = openDatabase(config)
+  before.exec(`INSERT INTO projects VALUES ('p','Project','','2020-01-01','2020-01-01');
+    INSERT INTO sources(id,project_id,type,title,pdf_text,pages,created_at,accessed_at) VALUES ('s','p','pdf','Paper','[Page 1]\nText',1,'2020-01-01','2020-01-01');
+    DROP TABLE idea_maps; DELETE FROM schema_migrations WHERE version>=17;`)
+  before.close()
+  const backups = fs.readdirSync(config.backupsDir).length, db = openDatabase(config)
+  try {
+    assert.equal((db.prepare('SELECT MAX(version) version FROM schema_migrations').get() as { version: number }).version, CURRENT_SCHEMA)
+    assert.equal(fs.readdirSync(config.backupsDir).length, backups + 1)
+    const insert = db.prepare("INSERT INTO idea_maps(source_id,status,created_at,updated_at) VALUES ('s',?,'2020-01-01','2020-01-01')")
+    assert.throws(() => insert.run('done'), /CHECK/)
+    insert.run('complete')
+    assert.throws(() => insert.run('complete'), /UNIQUE/)
+    // A map belongs to its paper and goes with it.
+    db.prepare("DELETE FROM sources WHERE id='s'").run()
+    assert.equal((db.prepare('SELECT COUNT(*) n FROM idea_maps').get() as { n: number }).n, 0)
+  } finally { cleanup(config, db) }
+})
+
 test('version 16 upgrade adds share cards to a version 15 library, backs it up once and keeps its highlights', () => {
   const config = testConfig(), before = openDatabase(config)
   before.exec(`INSERT INTO projects VALUES ('p','Project','','2020-01-01','2020-01-01');
@@ -202,8 +222,7 @@ test('version 16 upgrade adds share cards to a version 15 library, backs it up o
   before.close()
   const backups = fs.readdirSync(config.backupsDir).length, db = openDatabase(config)
   try {
-    assert.equal((db.prepare('SELECT MAX(version) version FROM schema_migrations').get() as { version: number }).version, 16)
-    assert.equal(CURRENT_SCHEMA, 16)
+    assert.equal((db.prepare('SELECT MAX(version) version FROM schema_migrations').get() as { version: number }).version, CURRENT_SCHEMA)
     assert.deepEqual(db.prepare("SELECT text,color FROM annotations WHERE id='a'").get(), { text: 'Highlighted text', color: 'green' })
     assert.deepEqual((db.prepare('PRAGMA index_list(share_cards)').all() as Array<{ name: string }>).map(index => index.name).filter(name => !name.startsWith('sqlite_')).sort(),
       ['share_card_annotation', 'share_card_project', 'share_card_requests'])
@@ -246,7 +265,7 @@ test('a library holding the first build\'s share_cards table opens with the fina
   before.close()
   const backups = fs.readdirSync(config.backupsDir).length, db = openDatabase(config)
   try {
-    assert.equal((db.prepare('SELECT MAX(version) version FROM schema_migrations').get() as { version: number }).version, 16)
+    assert.equal((db.prepare('SELECT MAX(version) version FROM schema_migrations').get() as { version: number }).version, CURRENT_SCHEMA)
     const columns = (db.prepare('PRAGMA table_info(share_cards)').all() as Array<{ name: string; dflt_value: string | null; notnull: number }>)
     assert.deepEqual(columns.filter(column => ['destination', 'take'].includes(column.name)).map(({ name, dflt_value, notnull }) => ({ name, dflt_value, notnull })),
       [{ name: 'destination', dflt_value: "'linkedin'", notnull: 1 }, { name: 'take', dflt_value: "''", notnull: 1 }])
