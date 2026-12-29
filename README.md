@@ -19,9 +19,11 @@ Your library, notes, highlights, and chat history are stored locally. Optional c
 
 Available as a **Windows desktop app**, a **Linux desktop engineering preview**, or a **CLI and browser reader on Linux/WSL**, with an optional Chrome companion for Kindle for Web.
 
-https://github.com/user-attachments/assets/9014a985-5a21-41a6-9084-6f9d5dece3ec
+[![The Ideas tab shows where discrete codes came from and how later papers used them. Open the full pdfpal demo.](screenshots/ideas-preview.webp)](screenshots/pdfpal-demo.mp4?raw=true)
 
-One reading session with [*Attention Is All You Need*](https://arxiv.org/pdf/1706.03762v7), recorded in the browser reader, which the desktop app shares. The answers are live Codex output and the waits are shortened. See [what it shows and how it was recorded](screenshots/CAPTURE.md).
+**[Watch the full demo (1 min 42 sec, MP4)](screenshots/pdfpal-demo.mp4?raw=true)** · [How it was recorded](screenshots/CAPTURE.md)
+
+Read [*Attention Is All You Need*](https://arxiv.org/pdf/1706.03762v7) with Codex, then follow an idea through [*Neural Discrete Representation Learning*](https://arxiv.org/abs/1711.00937). The **Ideas** walkthrough starts at **1:21** and uses a saved map. Assistant waits are shortened.
 
 ## What pdfpal puts beside the page
 
