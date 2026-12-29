@@ -12,7 +12,7 @@ import { installTrash } from './trash.js'
 import {installErrorReports} from './error-reports.js'
 import { installCliOperations } from './cli-operations.js'
 
-export const CURRENT_SCHEMA = 16
+export const CURRENT_SCHEMA = 17
 
 function columnExists(db: DatabaseType, table: string, column: string): boolean {
   return (db.prepare(`PRAGMA table_info(${table})`).all() as Array<{ name: string }>).some(row => row.name === column)
@@ -284,6 +284,12 @@ function migrate(db: DatabaseType): void {
     CREATE UNIQUE INDEX IF NOT EXISTS share_card_annotation ON share_cards(annotation_id) WHERE annotation_id IS NOT NULL;
     CREATE INDEX IF NOT EXISTS share_card_project ON share_cards(project_id, created_at);
     INSERT OR IGNORE INTO schema_migrations(version,applied_at) VALUES (16,datetime('now'));`)
+  // One idea map per paper, kept on this device: it can be made again, so it is not synced.
+  db.exec(`CREATE TABLE IF NOT EXISTS idea_maps (
+      source_id TEXT PRIMARY KEY REFERENCES sources(id) ON DELETE CASCADE,
+      status TEXT NOT NULL CHECK(status IN ('running','complete','failed')), stage TEXT,
+      map_json TEXT, error TEXT, created_at TEXT NOT NULL, updated_at TEXT NOT NULL);
+    INSERT OR IGNORE INTO schema_migrations(version,applied_at) VALUES (17,datetime('now'));`)
 }
 
 /** Migrate the original sessions/messages model without requiring network access. */

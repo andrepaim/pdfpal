@@ -2,9 +2,11 @@
 
 The README leads with a demo video. The still images described further down were embedded in the README until the video replaced them on November 16, 2026; they are retained here, with their capture tooling, as reproducible stills.
 
-## Demo video — November 16, 2026
+## Demo video — December 29, 2026
 
-The video shows one reading session in the browser reader built from `master` at `1b8b33c` (2.8.0-beta.7). The desktop app hosts the same reader; the video does not show native Windows or Linux window decorations. The file is hosted as a GitHub attachment and is not in this repository.
+The [full video](pdfpal-demo.mp4) shows the browser reader shared by the Windows and Linux desktop apps. The [animated preview](ideas-preview.webp) is an excerpt from the final chapter. Neither capture shows native desktop controls.
+
+The opening chapters come from the [November 16 recording](https://github.com/user-attachments/assets/9014a985-5a21-41a6-9084-6f9d5dece3ec) on `1b8b33c` (2.8.0-beta.7). At **1:21**, the video switches to the reader on `ab0c8f6` for the **Ideas** chapter.
 
 | In the video | What happens |
 | --- | --- |
@@ -14,8 +16,15 @@ The video shows one reading session in the browser reader built from `master` at
 | [**Keep**](../docs/reader-guide.md#projects-collections-and-notes) | Save a highlight and write what you understood as a Markdown note. |
 | [**Share**](../docs/share-posts.md) | Turn the highlight into a LinkedIn post built around your own take, then the whole paper into an Instagram carousel. |
 | [**Connect**](../docs/reader-guide.md#selections-questions-and-highlights) | Ask one question across several papers in project chat. |
+| [**Ideas**](../docs/reader-guide.md#where-a-papers-ideas-come-from) | Open a saved map for *Neural Discrete Representation Learning*. Trace discrete codes back to variational autoencoders, read the original passage and examine a later paper’s approach to large lookup tables. |
 
 Not in the video: the [offline dictionary](../docs/reader-guide.md#offline-dictionary), [related papers](../docs/reader-guide.md#sources-and-discovery), the [Kindle companion](../extension/README.md) and [backups](../docs/backup-recovery.md). To step through a visual explanation without installing anything, download the [exported example](9-visual-explanation.html), which works offline.
+
+### Ideas chapter
+
+Playwright opened the public VQ-VAE paper in an isolated library and expanded the actual map, passages and citation rows in the reader. This chapter uses the previously saved Claude result and Semantic Scholar citation contexts. The assistant list was set to empty during capture. No model calls were made for the recording. The edit combines captured reader states with an animated pointer, click rings, pans, zooms and captions. The original end card follows the new chapter. The MP4 is silent, encoded at 1440 × 1080 and 30 frames per second.
+
+### Original chapters
 
 **What is real.** Every click, drag, scroll and keystroke was performed in the running app by a Playwright script. The seven AI results are live, unedited Codex CLI output, one request each, with no retakes: the decoder-masking answer, the visual explanation, the LinkedIn post and its rewrite around a take, the paper post and its rewrite for Instagram, and the project chat answer. Paper search results came from the live discovery service. No API responses, application markup or styles were replaced.
 

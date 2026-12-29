@@ -14,10 +14,10 @@ type Link = { table: string; keys: Row; field: string; value: unknown; unchanged
 type Packet = { format: 1; rows: Record<string, Row[]>; links: Link[]; files: string[] }
 const kinds: Record<TrashKind, string> = { project: 'p', source: 's', collection: 'c', note: 'n', highlight: 'h', chat: 't', message: 'm' }
 const entityKinds: Record<string, TrashKind> = { projects: 'project', sources: 'source', collections: 'collection', notes: 'note', annotations: 'highlight', chat_sessions: 'chat', chat_messages: 'message' }
-const tables = ['projects','collections','sources','notes','kindle_conversations','visual_explanations','chat_sessions','chat_messages','kindle_turns','annotations','share_cards','source_chunks','source_related']
+const tables = ['projects','collections','sources','notes','kindle_conversations','visual_explanations','chat_sessions','chat_messages','kindle_turns','annotations','share_cards','source_chunks','source_related','idea_maps']
 const quote = (name: string) => '"' + name.replaceAll('"','""') + '"'
 const empty = (): Packet => ({ format: 1, rows: {}, links: [], files: [] })
-const key = (table: string, row: Row) => String(table === 'chat_messages' ? row.sync_id : row.id)
+const key = (table: string, row: Row) => String(table === 'chat_messages' ? row.sync_id : table === 'idea_maps' ? row.source_id : row.id)
 
 export function installTrash(db: Database) {
   db.exec(`CREATE TABLE IF NOT EXISTS trash_items (
@@ -55,7 +55,7 @@ function capture(db: Database, kind: TrashKind, id: string): Packet {
   else if (kind === 'chat') select('chat_sessions','id=?',[id])
   else select('chat_messages','sync_id=?',[id])
   const sources = (packet.rows.sources ?? []).map(r => r.id)
-  for (const table of ['source_chunks','source_related']) many(table,'source_id',sources)
+  for (const table of ['source_chunks','source_related','idea_maps']) many(table,'source_id',sources)
   if (kind !== 'message') many('chat_messages','session_id',(packet.rows.chat_sessions ?? []).map(r => r.id))
   many('kindle_turns','conversation_id',(packet.rows.kindle_conversations ?? []).map(r => r.id))
   for (const note of packet.rows.notes ?? []) {
@@ -167,7 +167,7 @@ export class TrashService {
     if (asCopy) {
       const identities = new Map<string,string>()
       for (const [table,rows] of Object.entries(packet.rows)) for (const row of rows) {
-        if (!['chat_messages','source_chunks','source_related'].includes(table)) identities.set(String(row.id),randomUUID())
+        if (!['chat_messages','source_chunks','source_related','idea_maps'].includes(table)) identities.set(String(row.id),randomUUID())
         if (table==='chat_messages') { identities.set(row.sync_id,randomUUID());if(!identities.has(row.sync_turn))identities.set(row.sync_turn,randomUUID()) }
       }
       for (const rows of Object.values(packet.rows)) for (const row of rows) {
@@ -182,7 +182,7 @@ export class TrashService {
       let restored=0,linksSkipped=0
       for (const [table,rows] of Object.entries(packet.rows)) {
         if (!tables.includes(table)) throw Error('Unsupported recovery record')
-        if(['source_chunks','source_related'].includes(table))continue
+        if(['source_chunks','source_related','idea_maps'].includes(table))continue
         for (const row of rows) {
           const field=table==='chat_messages'?'sync_id':'id'
           if (this.db.prepare(`SELECT 1 FROM ${quote(table)} WHERE ${field}=?`).get(row[field]))

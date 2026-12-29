@@ -14,6 +14,7 @@ import remarkGfm from 'remark-gfm'
 import remarkMath from 'remark-math'
 import rehypeKatex from 'rehype-katex'
 import RelatedPanel from './components/RelatedPanel'
+import IdeasPanel from './components/IdeasPanel'
 import { kindleLaunchUrl } from '../../src/shared/kindle-book'
 import SharePostPanel from './components/SharePostPanel'
 import HighlightMenu, { type HighlightMenuState } from './components/HighlightMenu'
@@ -22,7 +23,7 @@ import { highlightColor, type PageMark, type ShareCardSummary } from '../../src/
 
 interface User { email: string; name: string; picture: string }
 
-type RightPanel = 'chat' | 'notes' | 'related' | 'post'
+type RightPanel = 'chat' | 'notes' | 'related' | 'ideas' | 'post'
 
 // ── Inline source note editor ─────────────────────────────────────────────────
 function SourceNotePanel({ projectId, sourceId }: { projectId: string; sourceId: string }) {
@@ -431,7 +432,7 @@ export default function App({ user }: { user: User }) {
         background: 'none', border: 'none', borderBottom: `2px solid ${rightPanel === panel ? 'var(--accent)' : 'transparent'}`,
         color: rightPanel === panel ? '#e5e7eb' : '#6b7280',
         fontSize: 12, fontWeight: rightPanel === panel ? 600 : 400,
-        padding: '0 10px', height: '100%', cursor: 'pointer', transition: 'all 0.15s',
+        padding: '0 min(1.75%, 10px)', height: 35, whiteSpace: 'nowrap', cursor: 'pointer', transition: 'all 0.15s',
       }}
     >{label}</button>
   )
@@ -529,10 +530,11 @@ export default function App({ user }: { user: User }) {
         {/* Right panel */}
         <div style={{ flex: 1, overflow: 'hidden', display: 'flex', flexDirection: 'column' }}>
           {/* Tab bar */}
-          <div style={{ height: 36, borderBottom: '1px solid var(--border)', background: 'var(--panel)', display: 'flex', alignItems: 'stretch', flexShrink: 0, paddingLeft: 4 }}>
+          <div style={{ borderBottom: '1px solid var(--border)', background: 'var(--panel)', display: 'flex', flexWrap: 'wrap', flexShrink: 0, paddingLeft: 4 }}>
             {tabBtn('chat', '💬 Chat')}
             {tabBtn('notes', '📝 Notes')}
             {tabBtn('related', '🔗 Related')}
+            {tabBtn('ideas', '🌱 Ideas')}
             {tabBtn('post', '✦ Post')}
           </div>
 
@@ -555,6 +557,9 @@ export default function App({ user }: { user: User }) {
           )}
           {rightPanel === 'related' && projectId && sourceId && source && (
             <RelatedPanel projectId={projectId} sourceId={sourceId} sourceUrl={source.url || ''} />
+          )}
+          {rightPanel === 'ideas' && projectId && sourceId && (
+            <IdeasPanel key={`${projectId}/${sourceId}`} projectId={projectId} sourceId={sourceId} onPage={page => setJumpTo({ page, key: `idea:${Date.now()}` })} />
           )}
           {rightPanel === 'post' && projectId && sourceId && (
             <SharePostPanel projectId={projectId} sourceId={sourceId} postId={postId} notice={postNotice}
