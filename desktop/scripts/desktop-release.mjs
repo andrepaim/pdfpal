@@ -124,7 +124,13 @@ export async function prepareCombinedRelease(directory, expected) {
   if (linuxAssets[0].size !== linux.size || linuxAssets[0].sha256 !== linux.sha256) throw new Error('Linux installer size or SHA-256 mismatch')
   if (await fs.readFile(path.join(directory, 'SHA256SUMS-linux.txt'), 'utf8') !== `${linux.sha256}  ${linuxName}\n${linuxAssets[1].sha256}  ${linuxManifestName}\n`) throw new Error('Linux checksums do not match the tested native build')
   // What changed is said per version, so the notes of an earlier coordinated release stay as they were published.
-  const changes = compareVersions(version, '2.8.0-beta.16') >= 0
+  const changes = compareVersions(version, '2.8.0-beta.17') >= 0
+    ? `**Changes since 2.8.0-beta.16.** In the PDF reader, choose **Ideas** beside **Related**, then **Map the ideas**. Follow an idea back to earlier work and forward to papers that developed it. Expand a connection to check the quoted evidence, or jump to the passage in your PDF. [Reader guide](https://github.com/${repository}/blob/${plan.tag}/docs/reader-guide.md#where-a-papers-ideas-come-from)
+
+Making a map sends paper text and citation context to your selected assistant. Semantic Scholar supplies citing papers. Coverage can be incomplete and AI summaries can be wrong. Maps stay in your local library and its backups. If the citation search fails, you can retry it separately.
+
+**Before upgrading**, back up your library. This version migrates it to schema 17. Earlier builds cannot open the upgraded database.`
+    : compareVersions(version, '2.8.0-beta.16') >= 0
     ? '**Changes since 2.8.0-beta.15.** Choose a default reasoning effort for each supported model in **AI settings**. The **Effort** menu beside the model in a paper’s **AI Chat** lets you change it for that paper. Ask, Explain, and visual explanations use your choice. PDFPal shows the levels available for the selected model.'
     : compareVersions(version, '2.8.0-beta.15') >= 0
     ? '**Changes since 2.8.0-beta.14.** Choose a default model for Claude Code or Codex in **AI settings**. In a paper’s **AI Chat** header, choose a model for that conversation or select **Use default**. The choice applies to your next question and to **Explain** and **Explain visually**. ChatGPT uses the models available to your connected account.'

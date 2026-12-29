@@ -353,3 +353,21 @@ test('a remote Linux digest mismatch leaves the combined release unpublished', {
     assert.equal(remote.calls.some(args => args.includes('--draft=false')), false)
   } finally { await f.cleanup() }
 })
+
+test('beta.17 explains the Ideas tab and library upgrade while beta.16 retains its own notes', { skip: !hasDpkg }, async () => {
+  for (const version of ['2.8.0-beta.16', '2.8.0-beta.17']) {
+    const f = await combinedFixture(version)
+    try {
+      await prepareCombinedRelease(f.directory, f.options)
+      const notes = await fs.readFile(path.join(f.directory, 'release-notes.md'), 'utf8')
+      if (version === '2.8.0-beta.16') {
+        assert.match(notes, /Changes since 2\.8\.0-beta\.15.*reasoning effort/)
+        assert.doesNotMatch(notes, /Map the ideas/)
+      } else {
+        assert.match(notes, /Changes since 2\.8\.0-beta\.16.*Map the ideas/)
+        assert.match(notes, /Semantic Scholar/)
+        assert.match(notes, /schema 17/)
+      }
+    } finally { await f.cleanup() }
+  }
+})
