@@ -2,6 +2,8 @@
 
 The Linux desktop uses the same local-first reader, SQLite library, PDF extraction, Kindle companion, backups and optional cloud services as the other surfaces. The initial installer is a Debian package for x86-64, built with Electron 45. Mint 22/Ubuntu 24.04 with X11 is the initial validation environment. Wayland and other desktop environments still need interactive acceptance. AppImage and automatic Linux updates are deferred.
 
+For optional personalized suggestions and public bookmark imports, open **Add Source → Discover**. See the [alphaXiv preview and privacy guide](reader-guide.md#alphaxiv-preview) before connecting.
+
 ## Download or build
 
 Download the `.deb`, `pdfpal-linux-release.json` and `SHA256SUMS-linux.txt` from an official [desktop engineering prerelease](https://github.com/andrepaim/pdfpal/releases). Coordinated releases use `desktop-v<version>` and include Windows and Linux from the same clean source revision and version. Keep the three Linux files in one directory and run `sha256sum -c SHA256SUMS-linux.txt` before installation. The earlier [2.8.0-beta.5.linux.1 preview](https://github.com/andrepaim/pdfpal/releases/tag/linux-desktop-v2.8.0-beta.5.linux.1) was published separately; see the [release pipeline](windows-release-pipeline.md) for the current process.

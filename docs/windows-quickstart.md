@@ -2,6 +2,8 @@
 
 The desktop preview supports Windows 11 on an Intel/AMD 64-bit computer. It includes its own runtime and, from version 2.7, a matching command-line tool; you do not need to install Node.js.
 
+For optional personalized suggestions and public bookmark imports, open **Add Source → Discover**. See the [alphaXiv preview and privacy guide](reader-guide.md#alphaxiv-preview) before connecting.
+
 ## Install and start reading
 
 1. Quit any running pdfpal window **from its tray menu**. Closing the window keeps it running.

@@ -86,3 +86,14 @@ test('key rotation rewrites protected credentials and Windows keeps its existing
  const windows=protectedVault(path.join(dir,'windows'),storageMock('v10'),{platform:'win32'})
  await windows.write({access_token:'windows-fixture'});assert.deepEqual(await windows.read(),{access_token:'windows-fixture'})
 }))
+
+test('disconnect removes only the selected library credential',async()=>fixture(async dir=>{
+  const first=protectedVault(path.join(dir,'first'),storageMock())
+  const other=protectedVault(path.join(dir,'second'),storageMock())
+  await first.write({name:'first'})
+  await other.write({name:'second'})
+  await first.clear()
+  await first.clear()
+  assert.equal(await first.read(),null)
+  assert.deepEqual(await other.read(),{name:'second'})
+}))

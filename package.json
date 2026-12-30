@@ -51,13 +51,15 @@
     "test:archive": "node scripts/test-extension-archive.mjs",
     "test:cloud": "node --import tsx --test test/integration/cloud.test.ts test/integration/cloud-firestore.test.ts",
     "test:firebase": "firebase --config cloud/firebase.json emulators:exec --only firestore,storage --project demo-pdfpal-sync \"node --import tsx --test test/integration/cloud-firestore.test.ts\"",
-    "build:auth": "npm exec --workspace frontend -- vite build --config vite.auth.config.ts"
+    "build:auth": "npm exec --workspace frontend -- vite build --config vite.auth.config.ts",
+    "check:alphaxiv": "node scripts/alphaxiv-check.mjs"
   },
   "dependencies": {
     "@andrepaim/contextual-dictionary-core": "https://raw.githubusercontent.com/andrepaim/contextual-dictionary/daa5601cc7b0719646c45e21124381bfca3c8f39/artifacts/contextual-dictionary-core-0.2.0.tgz",
     "@fastify/cors": "^11.1.0",
     "@fastify/multipart": "^9.2.1",
     "@fastify/static": "^9.3.0",
+    "@modelcontextprotocol/client": "2.6.0",
     "better-sqlite3": "^12.2.0",
     "cheerio": "^1.1.2",
     "commander": "^14.0.0",

@@ -1,3 +1,4 @@
+import { registerAlphaRoutes } from './alphaxiv.js'
 import { registerCloudRoutes } from './cloud.js'
 import { registerRecoveryRoutes } from './recovery.js'
 import { registerCliRoutes, type CliRuntime } from './cli.js'
@@ -93,6 +94,7 @@ export async function buildServer(config: PdfpalConfig, cli?: CliRuntime, option
   const closeCloud = await registerCloudRoutes(app, db, config)
   const backups = await registerRecoveryRoutes(app,db,config)
   let revision = 0
+  registerAlphaRoutes(app, config, db, sources, () => { revision++ })
   const revisionInstance = cli?.identity.instance ?? randomUUID()
   app.get('/api/library/revision', async () => ({ instance: revisionInstance, revision }))
   if (cli) registerCliRoutes(app, db, config, cli, backups, () => { revision++ })

@@ -2,6 +2,7 @@
  * RelatedPanel.tsx — Semantic Scholar references + citations for a source.
  * Shows paper cards with "Add to project" button.
  */
+import AlphaPanel from './alphaxiv/AlphaPanel'
 import { useState, useEffect } from 'react'
 import { relatedApi, sourcesApi, type RelatedPaper, type RelatedResult } from '../lib/api'
 
@@ -9,9 +10,10 @@ interface Props {
   projectId: string
   sourceId: string
   sourceUrl: string
+  sourceTitle: string
 }
 
-type SubTab = 'references' | 'citations'
+type SubTab = 'references' | 'citations' | 'similar'
 
 // Server errors do not all end in a full stop; add one so a following
 // sentence does not run on.
@@ -120,7 +122,7 @@ function PaperCard({
   )
 }
 
-export default function RelatedPanel({ projectId, sourceId }: Props) {
+export default function RelatedPanel({ projectId, sourceId, sourceTitle, sourceUrl }: Props) {
   const [data, setData] = useState<RelatedResult | null>(null)
   const [loading, setLoading] = useState(true)
   const [refreshing, setRefreshing] = useState(false)
@@ -193,12 +195,12 @@ export default function RelatedPanel({ projectId, sourceId }: Props) {
       {/* Header */}
       <div style={{ padding: '10px 16px', borderBottom: '1px solid var(--border)', display: 'flex', alignItems: 'center', gap: 8, flexShrink: 0 }}>
         <span style={{ fontSize: 14, fontWeight: 600, color: '#d1d5db', flex: 1 }}>Related Papers</span>
-        {data?.provider === 'openalex' && (
+        {subTab!=='similar' && data?.provider === 'openalex' && (
           <span title="Results supplied by OpenAlex" style={{ color: '#6b7280', fontSize: 10 }}>via OpenAlex</span>
         )}
         <button
           onClick={handleRefresh}
-          disabled={refreshing || loading}
+          disabled={refreshing || loading || subTab==='similar'}
           title="Refresh related papers"
           style={{ background: 'none', border: '1px solid var(--border)', color: '#6b7280', borderRadius: 6, padding: '3px 8px', fontSize: 10, cursor: 'pointer' }}
         >
@@ -206,28 +208,29 @@ export default function RelatedPanel({ projectId, sourceId }: Props) {
         </button>
       </div>
 
-      {refreshing && slow && (
+      {subTab!=='similar' && refreshing && slow && (
         <div style={{ padding: '6px 16px', borderBottom: '1px solid var(--border)', color: '#9ca3af', fontSize: 11, flexShrink: 0 }}>
           Semantic Scholar may be busy. Still trying, and checking OpenAlex if needed.
         </div>
       )}
 
       {/* A refresh that failed still shows the papers found earlier. */}
-      {!loading && !error && data?.error && (refCount > 0 || citeCount > 0) && (
+      {subTab!=='similar' && !loading && !error && data?.error && (refCount > 0 || citeCount > 0) && (
         <div role="status" style={{ padding: '6px 16px', borderBottom: '1px solid var(--border)', color: '#9ca3af', fontSize: 11, flexShrink: 0 }}>
           Couldn't refresh: {sentence(data.error)} Showing the papers found earlier.
         </div>
       )}
 
       {/* Sub-tabs */}
-      {!loading && !error && (
         <div style={{ height: 32, borderBottom: '1px solid var(--border)', display: 'flex', alignItems: 'stretch', paddingLeft: 8, flexShrink: 0 }}>
           {subTabBtn('references', 'References', refCount)}
           {subTabBtn('citations', 'Citing', citeCount)}
+          {subTabBtn('similar', 'Similar', 0)}
         </div>
-      )}
 
-      {/* Content */}
+      {subTab==='similar' ? <div style={{display:'flex',flexDirection:'column',minHeight:0,padding:12}}>
+        <AlphaPanel key={sourceId} projectId={projectId} seed={{id:sourceId,title:sourceTitle,url:sourceUrl}} />
+      </div> :
       <div style={{ flex: 1, overflow: 'auto', padding: 12, display: 'flex', flexDirection: 'column', gap: 8 }}>
         {loading && (
           <div style={{ textAlign: 'center', paddingTop: 40, color: '#4b5563' }}>
@@ -272,7 +275,7 @@ export default function RelatedPanel({ projectId, sourceId }: Props) {
             onAdded={url => setExistingUrls(prev => new Set([...prev, url]))}
           />
         ))}
-      </div>
+      </div>}
     </div>
   )
 }

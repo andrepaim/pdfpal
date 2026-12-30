@@ -397,8 +397,17 @@ async function boot() {
       const timer = setTimeout(() => reject(new Error('Local service startup timed out. Retry from the tray.')), process.env.PDFPAL_M0_LIVE === '1' ? 270000 : 45000)
       child.on('message', message => {
         if (message.type === 'cloud-vault') {
-          const vault=protectedVault(path.join(profile,'cloud'),safeStorage)
-          const task=message.action==='read'?vault.read():message.action==='write'?vault.write(message.value):Promise.reject(new Error('Invalid vault action'))
+          const task = (async () => {
+            const library = message.alphaLibrary
+            if (library !== undefined && !/^[0-9a-f]{64}$/.test(library)) throw new Error('Invalid library')
+            const vault = protectedVault(library ? path.join(profile, 'alphaxiv', library) : path.join(profile, 'cloud'), safeStorage)
+            if (message.action === 'read') return vault.read()
+            if (message.action === 'write') return vault.write(message.value)
+            if (library && message.action === 'clear') return vault.clear()
+            if (library && message.action === 'authorize' && message.value.startsWith('https://api.alphaxiv.org/auth/oauth2/authorize?'))
+              return shell.openExternal(message.value)
+            throw new Error('Invalid vault action')
+          })()
           void task.then(value=>child.postMessage({type:'cloud-vault-result',id:message.id,value}),()=>child.postMessage({type:'cloud-vault-result',id:message.id,error:true}))
         }
         if (message.type === 'chatgpt-generate') {

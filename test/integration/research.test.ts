@@ -484,3 +484,18 @@ test('says OpenAlex could not be reached, rather than could not find the paper, 
     assert.equal((fetched as { error?: string }).error, 'Semantic Scholar is busy (rate limit) and OpenAlex could not be reached. Try again in a minute.')
   } finally { globalThis.fetch = originalFetch; cleanup(config, db) }
 })
+
+test('queued paper lookups keep their spacing when multiple timers wake up together', async () => {
+  const original = globalThis.fetch, interval = s2RateLimit.keyedIntervalMs
+  try {
+    const started: number[] = []
+    s2RateLimit.keyedIntervalMs = 25
+    globalThis.fetch = async () => { started.push(performance.now()); return json({ title: 'Fixture' }) }
+    const pending = Array.from({ length: 3 }, () => titleFromUrl('https://arxiv.org/abs/1706.03762', 'fixture'))
+    // Simulate synchronous work on the server delaying all three queued requests.
+    Atomics.wait(new Int32Array(new SharedArrayBuffer(4)), 0, 0, 90)
+    await Promise.all(pending)
+    assert.equal(started.length, 3)
+    assert.ok(started[2]! - started[1]! >= 24)
+  } finally { s2RateLimit.keyedIntervalMs = interval; globalThis.fetch = original }
+})

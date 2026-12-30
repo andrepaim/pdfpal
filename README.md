@@ -27,6 +27,7 @@ Read [*Attention Is All You Need*](https://arxiv.org/pdf/1706.03762v7) with Code
 
 ## What pdfpal puts beside the page
 
+- **Optional [alphaXiv preview](docs/reader-guide.md#alphaxiv-preview).** Get account suggestions, import public bookmarks or search for related research by topic. Each submitted topic search uses alphaXiv assistant quota.
 - **Find papers.** Search OpenAlex by title, paste a paper URL (arXiv, OpenReview, ACL Anthology, PMLR, a DOI link, or a direct `.pdf`), or upload a local PDF. **Related** lists references and citations from Semantic Scholar, with an OpenAlex fallback. [Sources and discovery →](docs/reader-guide.md#sources-and-discovery)
 - **Follow an idea.** The **Ideas** tab maps where each main idea of a paper came from and which later papers took it further, with the sentence behind every link. [How it works →](docs/reader-guide.md#where-a-papers-ideas-come-from)
 - **Ask about a passage.** Select the passage you're stuck on and choose **Explain** for a plain-language explanation, or **Ask…** to write your own question. Each paper keeps its own conversation, with math rendered. [Reader guide →](docs/reader-guide.md#selections-questions-and-highlights)
@@ -117,6 +118,7 @@ Your library, notes, highlights, and chat history are stored locally in `~/.pdfp
 | Connection | Used for |
 | --- | --- |
 | Your AI provider | Answers, explanations, idea maps and post drafts. Making an idea map sends the paper’s text, references and selected citation context to the provider. |
+| alphaXiv and arXiv | Optional account feed, saved papers and submitted research questions. Public metadata lookups and selected PDF downloads go to arXiv. |
 | OpenAlex and Semantic Scholar | Paper search, related papers, later papers in idea maps and clean titles for arXiv/DOI links |
 | Paper URLs you add | Downloading the PDF |
 | Google account, optional | Cloud library sync: projects, source metadata, nested collections, notes, highlights and reading progress; saved conversations only with separate consent |

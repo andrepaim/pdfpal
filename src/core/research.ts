@@ -1,4 +1,5 @@
 import type { Database } from 'better-sqlite3'
+import { arxivFromUrl, sourceArxivIdentity } from './paper-identity.js'
 import { PdfpalError } from './types.js'
 
 const S2_BASE = 'https://api.semanticscholar.org/graph/v1'
@@ -46,19 +47,20 @@ function retryAfterMs(response: Response): number | null {
   return Number.isFinite(ms) && ms >= 0 ? Math.min(ms, s2RateLimit.maxRetryAfterMs) : null
 }
 
-function waitForKeyedSlot(signal?: AbortSignal): Promise<void> {
-  const now = Date.now()
-  const at = Math.max(now, nextKeyedRequestAt)
-  nextKeyedRequestAt = at + s2RateLimit.keyedIntervalMs
-  return sleep(at - now, signal)
-}
-
 type S2Options = { delaysMs?: number[]; until?: number; signal?: AbortSignal; body?: unknown }
 
 /** Fetch from Semantic Scholar, retrying while it answers 429: after each of `delaysMs`, or steadily up to the time `until`. */
 async function s2Fetch(url: string, apiKey: string, timeoutMs: number, { delaysMs = s2RateLimit.retryDelaysMs, until, signal, body }: S2Options = {}): Promise<Response> {
   for (let attempt = 0; ; attempt++) {
-    if (apiKey) await waitForKeyedSlot(signal)
+    if (apiKey) {
+      // Timers can wake together after PDF extraction blocks the event loop.
+      // Claim the slot immediately before dispatch, rechecking after each wait.
+      while (performance.now() < nextKeyedRequestAt) {
+        await sleep(Math.ceil(nextKeyedRequestAt - performance.now()), signal)
+      }
+      signal?.throwIfAborted()
+      nextKeyedRequestAt = performance.now() + s2RateLimit.keyedIntervalMs
+    }
     const timeout = AbortSignal.timeout(timeoutMs)
     const response = await fetch(url, {
       headers: body ? { ...s2Headers(apiKey), 'content-type': 'application/json' } : s2Headers(apiKey),
@@ -131,8 +133,8 @@ function doiFromUrl(value: string): string | null {
 }
 
 export function paperIdFromUrl(value: string): string | null {
-  const arxiv = value.match(/arxiv\.org\/(?:abs|pdf)\/(\d{4}\.\d{4,5})(?:v\d+)?/i)
-  if (arxiv) return `arXiv:${arxiv[1]}`
+  const arxiv = arxivFromUrl(value)
+  if (arxiv) return `arXiv:${arxiv.workId}`
   const doi = doiFromUrl(value)
   return doi ? `DOI:${doi}` : null
 }
@@ -167,18 +169,17 @@ function arxivUrlFromOpenAlex(paper: OpenAlexWork): string | null {
   ]
   for (const candidate of candidates) {
     if (!candidate) continue
-    const identifier = paperIdFromUrl(candidate)
-    if (identifier?.startsWith('arXiv:')) return `https://arxiv.org/abs/${identifier.slice('arXiv:'.length)}`
+    const paper = arxivFromUrl(candidate)
+    if (paper) return 'https://arxiv.org/abs/' + paper.workId + (paper.version ? 'v' + paper.version : '')
   }
   return null
 }
 
 function normalizeOpenAlex(paper: OpenAlexWork, relation: 'reference' | 'citation'): RelatedPaper {
   const arxivUrl = arxivUrlFromOpenAlex(paper)
-  const arxivId = arxivUrl?.split('/').at(-1)
   const pdfUrl = paper.best_oa_location?.pdf_url
     || paper.locations?.find(location => location.pdf_url)?.pdf_url
-    || (arxivId ? `https://arxiv.org/pdf/${arxivId}` : null)
+    || arxivUrl?.replace('/abs/', '/pdf/') || null
   const authors = (paper.authorships ?? [])
     .slice(0, 3)
     .map(authorship => authorship.author?.display_name ?? authorship.raw_author_name ?? '')
@@ -368,7 +369,7 @@ function cachedProvider(rows: Array<Record<string, unknown>>): RelatedProvider {
 }
 
 export async function relatedPapers(db: Database, projectId: string, sourceId: string, apiKey = '', refresh = false) {
-  const source = db.prepare('SELECT url,title FROM sources WHERE id=? AND project_id=?').get(sourceId, projectId) as { url: string | null; title: string | null } | undefined
+  const source = db.prepare('SELECT url,title,original_location FROM sources WHERE id=? AND project_id=?').get(sourceId, projectId) as { url: string | null; title: string | null } | undefined
   if (!source) throw new PdfpalError('SOURCE_NOT_FOUND', 'Source not found', 3)
   const readCache = () => {
     const cached = db.prepare('SELECT * FROM source_related WHERE source_id=? ORDER BY relation,id').all(sourceId) as Array<Record<string, unknown>>
@@ -388,7 +389,8 @@ export async function relatedPapers(db: Database, projectId: string, sourceId: s
   }
   let rateLimited = false
   try {
-    const sourcePaperId = paperIdFromUrl(source.url ?? '')
+    const arxiv = sourceArxivIdentity(source)
+    const sourcePaperId = arxiv ? `arXiv:${arxiv.workId}` : paperIdFromUrl(source.url ?? '')
     if (sourcePaperId) {
       const result = await semanticScholarRelated(sourcePaperId, apiKey)
       if (result && 'rateLimited' in result) rateLimited = true

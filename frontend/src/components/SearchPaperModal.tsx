@@ -3,15 +3,17 @@
  */
 import { useState, useRef, type KeyboardEvent } from 'react'
 import { sourcesApi, searchApi, type Source, type SearchResult } from '../lib/api'
+import AlphaPanel from './alphaxiv/AlphaPanel'
 import KindleBookForm from './KindleBookForm'
 
 interface Props {
   projectId: string
-  onClose: () => void
+  paused?: boolean
+  onClose: (retain?: boolean) => void
   onAdded: (s: Source) => void
 }
 
-type Tab = 'url' | 'search' | 'upload' | 'kindle'
+type Tab = 'url' | 'search' | 'upload' | 'kindle' | 'discover'
 
 const MAX_PDF_SIZE = 25 * 1024 * 1024
 
@@ -21,7 +23,7 @@ const overlayStyle: React.CSSProperties = {
 }
 const modalStyle: React.CSSProperties = {
   background: 'var(--panel)', border: '1px solid var(--border)', borderRadius: 16,
-  padding: 24, width: 560, maxHeight: '80vh', display: 'flex', flexDirection: 'column',
+  padding: 24, width: 620, maxWidth: '96vw', maxHeight: '80vh', display: 'flex', flexDirection: 'column',
   boxShadow: '0 20px 60px rgba(0,0,0,0.5)',
 }
 const inputStyle: React.CSSProperties = {
@@ -115,8 +117,10 @@ function ResultCard({
   )
 }
 
-export default function SearchPaperModal({ projectId, onClose, onAdded }: Props) {
+export default function SearchPaperModal({ projectId, onClose: close, onAdded, paused }: Props) {
   const [tab, setTab] = useState<Tab>('search')
+  const onClose = () => close(tab === 'discover')
+  const [discovered, setDiscovered] = useState(false)
   // URL tab
   const [url, setUrl] = useState('')
   const [urlLoading, setUrlLoading] = useState(false)
@@ -142,6 +146,7 @@ export default function SearchPaperModal({ projectId, onClose, onAdded }: Props)
         id: result.id, project_id: projectId, type: 'pdf',
         url: result.url, title: result.title, pages: result.pages,
         last_page_read: result.last_page_read ?? 1,
+        collection_id: result.collection_id, excerpt: result.excerpt,
         created_at: result.created_at, accessed_at: result.accessed_at,
       })
     } catch (e: any) {
@@ -187,9 +192,9 @@ export default function SearchPaperModal({ projectId, onClose, onAdded }: Props)
 
   const tabBtn = (t: Tab, label: string) => (
     <button
-      onClick={() => setTab(t)}
+      onClick={() => { if (t === 'discover') setDiscovered(true); setTab(t) }}
       style={{
-        flex: 1, background: 'none', border: 'none',
+        flex: '1 0 95px', background: 'none', border: 'none',
         borderBottom: `2px solid ${tab === t ? 'var(--accent)' : 'transparent'}`,
         color: tab === t ? '#e5e7eb' : '#6b7280',
         fontSize: 13, fontWeight: tab === t ? 600 : 400,
@@ -199,7 +204,7 @@ export default function SearchPaperModal({ projectId, onClose, onAdded }: Props)
   )
 
   return (
-    <div style={overlayStyle} onClick={onClose}>
+    <div style={paused ? {display:'none'} : overlayStyle} onClick={onClose}>
       <div style={modalStyle} onClick={e => e.stopPropagation()}>
         {/* Header */}
         <div style={{ marginBottom: 16 }}>
@@ -210,13 +215,17 @@ export default function SearchPaperModal({ projectId, onClose, onAdded }: Props)
         </div>
 
         {/* Tabs */}
-        <div style={{ display: 'flex', borderBottom: '1px solid var(--border)', marginBottom: 16, flexShrink: 0 }}>
+        <div style={{ display: 'flex', flexWrap:'wrap', borderBottom: '1px solid var(--border)', marginBottom: 16, flexShrink: 0 }}>
           {tabBtn('search', '🔍 Search papers')}
+          {tabBtn('discover', 'Discover')}
           {tabBtn('url', '🔗 Paste URL')}
           {tabBtn('upload', '📄 Upload PDF')}
           {tabBtn('kindle', 'Kindle book')}
         </div>
 
+        {discovered && <div style={{display: tab==='discover'?'flex':'none',flexDirection:'column',minHeight:0}}>
+          <AlphaPanel projectId={projectId} paused={paused || tab!=='discover'} onClose={onClose}/>
+        </div>}
         {/* Search tab */}
         {tab === 'kindle' && <KindleBookForm projectId={projectId} onAdded={onAdded} onClose={onClose} />}
         {tab === 'search' && (
@@ -249,7 +258,7 @@ export default function SearchPaperModal({ projectId, onClose, onAdded }: Props)
               {searching && (
                 <div style={{ textAlign: 'center', paddingTop: 30, color: '#4b5563' }}>
                   <div className="spinner" style={{ margin: '0 auto 10px' }} />
-                  <div style={{ fontSize: 12 }}>Searching Semantic Scholar + arXiv…</div>
+                  <div style={{ fontSize: 12 }}>Searching OpenAlex…</div>
                 </div>
               )}
               {!searching && searchError && (

@@ -6,6 +6,7 @@ import path from 'node:path'
 import type { Database } from 'better-sqlite3'
 import type { PdfpalConfig } from './config.js'
 import { extractPdf, resolvePdf, storePdf } from './pdf.js'
+import { sourceArxivIdentity } from './paper-identity.js'
 import { titleFromUrl } from './research.js'
 import { CollectionService } from './collections.js'
 import { ProjectService } from './projects.js'
@@ -69,8 +70,8 @@ export class SourceService {
     return this.db.prepare("SELECT project_id, id AS source_id FROM sources WHERE type='kindle' AND kindle_book_key=?").all(key) as Array<{ project_id: string; source_id: string }>
   }
 
-  async add(projectSelector: string, location: string | { filename: string; bytes: Buffer }, title?: string, collectionSelector?: string,
-    operation?: { sourceId: string; deduplicate?: boolean; committed: (source: Source) => void }): Promise<Source> {
+  async add(projectSelector: string, location: string | { filename: string; bytes: Buffer; verifiedUrl?: string }, title?: string, collectionSelector?: string,
+    operation?: { sourceId: string; deduplicate?: boolean; beforeInsert?: () => void; committed: (source: Source) => void }): Promise<Source> {
     const project = this.projects.resolve(projectSelector)
     const collectionId = collectionSelector ? this.collections.resolve(project.id, collectionSelector).id : null
     const id = operation?.sourceId ?? randomUUID()
@@ -80,6 +81,7 @@ export class SourceService {
     let originalLocation = typeof location === 'string' ? location : null
     const filename = typeof location === 'string' ? location : location.filename
     if (typeof location !== 'string') {
+      if (operation && location.verifiedUrl) url = originalLocation = location.verifiedUrl
       bytes = location.bytes
       if (bytes.subarray(0, 4).toString() !== '%PDF') throw new PdfpalError('NOT_A_PDF', 'The uploaded file is not a PDF', 2)
     } else if (isUrl) {
@@ -99,22 +101,44 @@ export class SourceService {
     // first-line heuristic often bleeds authors and affiliations into the title.
     const catalogueTitle = isUrl && !title?.trim() ? await titleFromUrl(filename, this.config.semanticScholarApiKey) : null
     const sourceTitle = title?.trim() || catalogueTitle || extracted.title || (isUrl ? new URL(filename).pathname.split('/').filter(Boolean).at(-1) : path.basename(filename)) || 'Untitled Source'
-    const release=await acquireFilesLease(this.config.dbPath)
+    // Serialize the content check with the insert. Multiple aliases can finish downloading together.
+    const deduplicate = operation?.deduplicate ?? isUrl
+    const hash = deduplicate ? createHash('sha256').update(bytes).digest('hex') : null
+    const release = await acquireFilesLease(this.config.dbPath)
+    let written: string | undefined
     try {
-    if (operation?.deduplicate) {
-      const existing = this.db.prepare('SELECT * FROM sources WHERE project_id=? AND content_hash=? LIMIT 1')
-        .get(project.id, createHash('sha256').update(bytes).digest('hex')) as Source | undefined
-      if (existing) { this.db.transaction(() => operation.committed(existing))(); return existing }
-    }
-    const stored = storePdf(bytes, this.config.filesDir, id)
-    const source: Source = {
-      id, project_id: project.id, type: 'pdf', url, title: sourceTitle, pdf_text: extracted.text,
-      pages: extracted.pages, last_page_read: 1, created_at: timestamp, accessed_at: timestamp, original_location: originalLocation,
-      local_path: path.basename(stored.localPath), media_type: 'application/pdf', byte_size: bytes.length, content_hash: stored.hash,
-      collection_id: collectionId,
-    }
-    try {
-      this.db.transaction(() => {
+      return this.db.transaction(() => {
+        if (!this.db.prepare('SELECT 1 FROM projects WHERE id=?').get(project.id))
+          throw new PdfpalError('PROJECT_NOT_FOUND', 'The destination project was removed.', 3)
+        if (collectionId && !this.db.prepare('SELECT 1 FROM collections WHERE project_id=? AND id=?').get(project.id, collectionId))
+          throw new PdfpalError('COLLECTION_NOT_FOUND', 'The destination collection was removed.', 3)
+
+        const existing = hash ? this.db.prepare("SELECT * FROM sources WHERE project_id=? AND type='pdf' AND content_hash=? LIMIT 1")
+          .get(project.id, hash) as Source | undefined : undefined
+        if (existing) {
+          // Re-downloading matching bytes can also restore a missing managed file.
+          if (!this.pdfPath(existing)) {
+            written = storePdf(bytes, this.config.filesDir, existing.id).localPath
+            existing.local_path = path.basename(written)
+            existing.pdf_text = extracted.text
+            existing.pages = extracted.pages
+            this.db.prepare('UPDATE sources SET local_path=?,pdf_text=?,pages=? WHERE id=?')
+              .run(existing.local_path, extracted.text, extracted.pages, existing.id)
+            this.retrieval.index(existing.id, extracted.text)
+          }
+          operation?.committed(existing)
+          return existing
+        }
+
+        operation?.beforeInsert?.()
+        const stored = storePdf(bytes, this.config.filesDir, id)
+        written = stored.localPath
+        const source: Source = {
+          id, project_id: project.id, type: 'pdf', url, title: sourceTitle, pdf_text: extracted.text,
+          pages: extracted.pages, last_page_read: 1, created_at: timestamp, accessed_at: timestamp, original_location: originalLocation,
+          local_path: path.basename(stored.localPath), media_type: 'application/pdf', byte_size: bytes.length, content_hash: stored.hash,
+          collection_id: collectionId,
+        }
         this.db.prepare(`INSERT INTO sources(id,project_id,type,url,title,pdf_text,pages,last_page_read,created_at,accessed_at,
           original_location,local_path,media_type,byte_size,content_hash,collection_id)
           VALUES (@id,@project_id,@type,@url,@title,@pdf_text,@pages,@last_page_read,@created_at,@accessed_at,
@@ -122,13 +146,12 @@ export class SourceService {
         this.retrieval.index(id, extracted.text)
         this.db.prepare('UPDATE projects SET accessed_at=? WHERE id=?').run(timestamp, project.id)
         operation?.committed(source)
-      })()
+        return source
+      }).immediate()
     } catch (error) {
-      fs.rmSync(stored.localPath, { force: true })
+      if (written) fs.rmSync(written, { force: true })
       throw error
-    }
-    return source
-    } finally {release()}
+    } finally { release() }
   }
 
   rename(projectSelector: string, sourceSelector: string, title: string): Source {
@@ -189,6 +212,10 @@ export class SourceService {
         const location = source.url ?? source.original_location ?? this.pdfPath(source)
         if (!location) throw new PdfpalError('SOURCE_UNAVAILABLE', `No retrievable location for ${source.title ?? source.id}`)
         const bytes = /^https?:\/\//.test(location) ? (await resolvePdf(location)).bytes : fs.readFileSync(location)
+        if (sourceArxivIdentity(source) && source.content_hash &&
+            createHash('sha256').update(bytes).digest('hex') !== source.content_hash) {
+          throw new PdfpalError('PAPER_CONTENT_CHANGED', 'This paper has changed. Import it separately to preserve the current PDF and highlights.', 4)
+        }
         const extracted = await extractPdf(bytes)
         const release=await acquireFilesLease(this.config.dbPath)
         try {
@@ -210,7 +237,7 @@ export class SourceService {
     return total
   }
 
-  pdfPath(source: Source): string | null {
+  pdfPath(source: Pick<Source, 'local_path'>): string | null {
     if (!source.local_path) return null
     const candidate = path.join(this.config.filesDir, path.basename(source.local_path))
     return fs.existsSync(candidate) ? candidate : null

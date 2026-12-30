@@ -5,6 +5,7 @@ import type { Socket } from 'node:net'
 import { z } from 'zod'
 import type { PdfpalConfig } from '../core/config.js'
 import { ProjectService } from '../core/projects.js'
+import { arxivFromUrl } from '../core/paper-identity.js'
 import { SourceService } from '../core/sources.js'
 import { CollectionService } from '../core/collections.js'
 import { NoteService } from '../core/notes.js'
@@ -116,7 +117,9 @@ export function registerCliRoutes(app: FastifyInstance, db: Database, config: Pd
       const target = projects.resolve(a.project)
       const completed = db.prepare('SELECT * FROM sources WHERE id=? AND project_id=?').get(resourceId, target.id) as Source | undefined
       if (completed) { operations.complete(id, compact(completed)); return }
-      const duplicate = !a.allowDuplicate && a.url ? sources.list(target.id).find(s => s.url === a.url || s.original_location === a.url) : undefined
+      // Old arXiv imports could resolve a pinned URL to a different revision.
+      // For these papers let the service compare the actual file contents.
+      const duplicate = !a.allowDuplicate && a.url && !arxivFromUrl(a.url) ? sources.list(target.id).find(s => s.url === a.url || s.original_location === a.url) : undefined
       if (duplicate) { operations.complete(id, { ...compact(duplicate), existing: true }); return }
       let location: string | { filename: string; bytes: Buffer } = a.url
       if (a.file) {
