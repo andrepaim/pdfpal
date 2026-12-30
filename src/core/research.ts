@@ -47,19 +47,20 @@ function retryAfterMs(response: Response): number | null {
   return Number.isFinite(ms) && ms >= 0 ? Math.min(ms, s2RateLimit.maxRetryAfterMs) : null
 }
 
-function waitForKeyedSlot(signal?: AbortSignal): Promise<void> {
-  const now = Date.now()
-  const at = Math.max(now, nextKeyedRequestAt)
-  nextKeyedRequestAt = at + s2RateLimit.keyedIntervalMs
-  return sleep(at - now, signal)
-}
-
 type S2Options = { delaysMs?: number[]; until?: number; signal?: AbortSignal; body?: unknown }
 
 /** Fetch from Semantic Scholar, retrying while it answers 429: after each of `delaysMs`, or steadily up to the time `until`. */
 async function s2Fetch(url: string, apiKey: string, timeoutMs: number, { delaysMs = s2RateLimit.retryDelaysMs, until, signal, body }: S2Options = {}): Promise<Response> {
   for (let attempt = 0; ; attempt++) {
-    if (apiKey) await waitForKeyedSlot(signal)
+    if (apiKey) {
+      // Timers can wake together after PDF extraction blocks the event loop.
+      // Claim the slot immediately before dispatch, rechecking after each wait.
+      while (performance.now() < nextKeyedRequestAt) {
+        await sleep(Math.ceil(nextKeyedRequestAt - performance.now()), signal)
+      }
+      signal?.throwIfAborted()
+      nextKeyedRequestAt = performance.now() + s2RateLimit.keyedIntervalMs
+    }
     const timeout = AbortSignal.timeout(timeoutMs)
     const response = await fetch(url, {
       headers: body ? { ...s2Headers(apiKey), 'content-type': 'application/json' } : s2Headers(apiKey),
