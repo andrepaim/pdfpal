@@ -556,7 +556,7 @@ export default function App({ user }: { user: User }) {
             <SourceNotePanel projectId={projectId} sourceId={sourceId} />
           )}
           {rightPanel === 'related' && projectId && sourceId && source && (
-            <RelatedPanel projectId={projectId} sourceId={sourceId} sourceUrl={source.url || ''} />
+            <RelatedPanel sourceTitle={source.title || ''} projectId={projectId} sourceId={sourceId} sourceUrl={source.url || ''} />
           )}
           {rightPanel === 'ideas' && projectId && sourceId && (
             <IdeasPanel key={`${projectId}/${sourceId}`} projectId={projectId} sourceId={sourceId} onPage={page => setJumpTo({ page, key: `idea:${Date.now()}` })} />

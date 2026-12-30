@@ -120,7 +120,7 @@ function SourcesTab({ projectId }: { projectId: string }) {
   const [sources, setSources] = useState<Source[]>([])
   const [collections, setCollections] = useState<Collection[]>([])
   const [loading, setLoading] = useState(true)
-  const [showAdd, setShowAdd] = useState(false)
+  const [showAdd, setShowAdd] = useState<boolean | 'paused'>(false)
   const [expanded, setExpanded] = useState<Set<string>>(new Set())
   const initializedExpanded = useRef(false)
   const [dragItem, setDragItem] = useState<DragItem | null>(null)
@@ -327,7 +327,7 @@ function SourcesTab({ projectId }: { projectId: string }) {
           <span>＋</span><span>Add a paper, PDF, or Kindle book…</span>
         </div>
       </div>
-      {showAdd && <SearchPaperModal projectId={projectId} onClose={() => { setShowAdd(false); reload() }} onAdded={s => { setShowAdd(false); setSources(prev => [s, ...prev.filter(source => source.id !== s.id)]) }} />}
+      {showAdd && <SearchPaperModal paused={showAdd==='paused'} projectId={projectId} onClose={retain => { setShowAdd(retain ? 'paused' : false); reload() }} onAdded={s => { setShowAdd(false); setSources(prev => [s, ...prev.filter(source => source.id !== s.id)]) }} />}
       {collectionParent !== undefined && <CollectionDialog projectId={projectId} parent={collectionParent}
         onCreated={collectionCreated} onClose={() => setCollectionParent(undefined)} />}
     </div>

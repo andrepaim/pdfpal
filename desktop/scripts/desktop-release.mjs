@@ -124,7 +124,13 @@ export async function prepareCombinedRelease(directory, expected) {
   if (linuxAssets[0].size !== linux.size || linuxAssets[0].sha256 !== linux.sha256) throw new Error('Linux installer size or SHA-256 mismatch')
   if (await fs.readFile(path.join(directory, 'SHA256SUMS-linux.txt'), 'utf8') !== `${linux.sha256}  ${linuxName}\n${linuxAssets[1].sha256}  ${linuxManifestName}\n`) throw new Error('Linux checksums do not match the tested native build')
   // What changed is said per version, so the notes of an earlier coordinated release stay as they were published.
-  const changes = compareVersions(version, '2.8.0-beta.17') >= 0
+  const changes = compareVersions(version, '2.8.0-beta.18') >= 0
+    ? `**Changes since 2.8.0-beta.17.** Try the optional alphaXiv preview in **Add Source → Discover**. Connect in your browser for personalized suggestions and one-way import of public bookmarks. Review arXiv revisions before downloading. PDFPal now keeps explicit paper versions and reuses identical PDFs within a project.
+
+**Related → Similar** searches by topic. Each submitted search uses alphaXiv assistant quota. Live browser authorization and renewal still need pilot verification. [Discovery and privacy guide](https://github.com/${repository}/blob/${plan.tag}/docs/reader-guide.md#alphaxiv-preview)
+
+Back up your library before upgrading. If upgrading from beta.16 or earlier, schema 17 requires a newer reader.`
+    : compareVersions(version, '2.8.0-beta.17') >= 0
     ? `**Changes since 2.8.0-beta.16.** In the PDF reader, choose **Ideas** beside **Related**, then **Map the ideas**. Follow an idea back to earlier work and forward to papers that developed it. Expand a connection to check the quoted evidence, or jump to the passage in your PDF. [Reader guide](https://github.com/${repository}/blob/${plan.tag}/docs/reader-guide.md#where-a-papers-ideas-come-from)
 
 Making a map sends paper text and citation context to your selected assistant. Semantic Scholar supplies citing papers. Coverage can be incomplete and AI summaries can be wrong. Maps stay in your local library and its backups. If the citation search fails, you can retry it separately.

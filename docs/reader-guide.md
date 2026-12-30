@@ -18,6 +18,18 @@ This guide covers the current PDF reader; [Kindle capture](../extension/README.m
 - **Project-wide full-text search**: SQLite FTS5 across every already-indexed source.
 - **Managed local copies**: PDFs are copied locally; falls back to the source URL if a managed copy is deleted.
 
+## alphaXiv preview
+
+In a project, open **Add Source → Discover → Connect alphaXiv**. Finish authorization in your browser. Reading and catalog search work without connecting. This preview uses three read-only [MCP tools](https://www.alphaxiv.org/docs/mcp). Desktop builds use the system credential store for each library. On Linux, unlock your Secret Service or compatible keyring first. The standalone server keeps the connection in memory until it exits. Browser authorization and renewal still need interactive pilot testing, including WSL loopback routing.
+
+- **For You** requests 20 suggestions in account order. This feed can include starter suggestions and links without a PDF. Select **Refresh** for a new snapshot. Project matches are computed locally.
+- **Saved** lists your folders. Select folders and optionally include subfolders, then choose **Show papers**. alphaXiv returns a snapshot for the entire library. PDFPal filters locally, combines matching bookmarks and excludes uploads without explicit public visibility. A truncated folder can omit older publications even if you saved them recently. You can still paste a public URL. This is a one-way copy. PDFPal leaves your alphaXiv library unchanged.
+- **Related → Similar** in the PDF reader opens an editable form. Check the question and keywords for personal information before sending. **Find papers** sends those fields, difficulty 3 and an optional priority to alphaXiv. Each submission uses assistant quota, even if cancelled. Topic results may differ from alphaXiv's web recommendations. Your notes, chat, page position and PDF contents stay out of the request.
+
+**Load details** or **Review** can send selected public IDs to arXiv to look up titles, abstracts and revisions. Automatic lookups are off initially. Choose a destination before review. Click **Import** to download the reviewed PDFs from arXiv, up to 25 MiB each. Existing identical files retain their collection, reading position and annotations. Check the revision before choosing **Keep both**. Files without extractable text can still be read.
+
+A batch saves one paper at a time. Stop after the current paper or retry failures. Closing Discover pauses the queue while the project stays open. After a restart, reopen Saved and check project matches before trying again. **Disconnect** clears the local connection and previews and attempts token revocation. Imported papers remain in the project and follow your existing [sync preferences](firebase-setup.md). If revocation fails, check alphaXiv account settings. Review the provider's [terms](https://www.alphaxiv.org/terms) and [privacy policy](https://www.alphaxiv.org/privacy).
+
 ## Where a paper's ideas come from
 
 Open a PDF, choose **Ideas** beside **Related**, select an assistant and click **Map the ideas**. Pick an idea to follow its branches from top to bottom.

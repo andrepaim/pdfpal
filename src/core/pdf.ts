@@ -2,6 +2,7 @@ import { createHash } from 'node:crypto'
 import fs from 'node:fs'
 import path from 'node:path'
 import { load } from 'cheerio'
+import { arxivFromUrl } from './paper-identity.js'
 import { getDocument } from 'pdfjs-dist/legacy/build/pdf.mjs'
 import { PdfpalError } from './types.js'
 
@@ -21,8 +22,12 @@ async function fetchBytes(url: string, timeoutMs = 45_000): Promise<{ response: 
 export function rewritePdfUrl(input: string): string {
   const url = new URL(input)
   for (const key of [...url.searchParams.keys()]) if (key.startsWith('utm_') || ['ref', 'source', 'campaign'].includes(key)) url.searchParams.delete(key)
+  const paper = arxivFromUrl(input)
+  if (paper && (url.pathname.startsWith('/abs/') || url.pathname.startsWith('/html/') ||
+    url.hostname === 'alphaxiv.org' || url.hostname === 'www.alphaxiv.org')) {
+    return 'https://arxiv.org/pdf/' + paper.workId + (paper.version ? 'v' + paper.version : '')
+  }
   let value = url.toString()
-  value = value.replace(/^https?:\/\/arxiv\.org\/(?:abs|html)\/([^?#]+)/, (_, slug: string) => `https://arxiv.org/pdf/${slug.replace(/v\d+$/, '')}`)
   value = value.replace(/^(https?:\/\/openreview\.net)\/forum\?id=([^&]+)/, '$1/pdf?id=$2')
   const acl = value.match(/^https?:\/\/aclanthology\.org\/([^/?#]+)\/?$/)
   if (acl) value = `https://aclanthology.org/${acl[1]}.pdf`
@@ -38,6 +43,16 @@ export function rewritePdfUrl(input: string): string {
 }
 
 export async function resolvePdf(input: string): Promise<{ bytes: Buffer; url: string }> {
+  const requested = arxivFromUrl(input)
+  function resolved(bytes: Buffer, url: string) {
+    if (requested?.version) {
+      const actual = arxivFromUrl(url)
+      if (actual?.workId !== requested.workId || actual.version !== requested.version) {
+        throw new PdfpalError('PAPER_VERSION_MISMATCH', 'The PDF destination does not confirm the requested arXiv version.', 4)
+      }
+    }
+    return { bytes, url }
+  }
   let url = rewritePdfUrl(input)
   let fetched: { response: Response; bytes: Buffer }
   try {
@@ -52,7 +67,7 @@ export async function resolvePdf(input: string): Promise<{ bytes: Buffer; url: s
   }
   let { response, bytes } = fetched
   if (!response.ok) throw new PdfpalError('PDF_FETCH_FAILED', `Failed to fetch PDF: HTTP ${response.status}`)
-  if (bytes.subarray(0, 4).toString() === '%PDF') return { bytes, url: response.url }
+  if (bytes.subarray(0, 4).toString() === '%PDF') return resolved(bytes, response.url || url)
   const contentType = response.headers.get('content-type') ?? ''
   if (!contentType.includes('html')) throw new PdfpalError('NOT_A_PDF', 'The source did not return a PDF')
   const $ = load(bytes.toString('utf8'))
@@ -63,7 +78,7 @@ export async function resolvePdf(input: string): Promise<{ bytes: Buffer; url: s
   ;({ response, bytes } = await fetchBytes(rewritePdfUrl(url)))
   if (!response.ok) throw new PdfpalError('PDF_FETCH_FAILED', `Failed to fetch discovered PDF: HTTP ${response.status}`)
   if (bytes.subarray(0, 4).toString() !== '%PDF') throw new PdfpalError('NOT_A_PDF', 'Discovered link did not return a PDF')
-  return { bytes, url: response.url }
+  return resolved(bytes, response.url || url)
 }
 
 export type TitleCandidateLine = { text: string; fontSize: number }

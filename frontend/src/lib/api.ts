@@ -308,3 +308,14 @@ export const annotationsApi = {
       method: 'PATCH', body: JSON.stringify({ color }),
     }),
 }
+
+import type { AlphaRequest, AlphaStatus, Candidate, Receipt, Snapshot, alphaInput } from '../../../src/shared/alphaxiv'
+type AlphaReply<K> = K extends 'resolve' ? {cards:Candidate[];missing:number}
+  : K extends 'import'|'import-status' ? Receipt
+  : K extends 'feed'|'saved'|'folders'|'similar' ? Snapshot
+  : AlphaStatus
+export const alphaApi = {
+  status: () => apiFetch<AlphaStatus>('/alphaxiv/status'),
+  post: <K extends keyof typeof alphaInput>(path: K, data:AlphaRequest<K>,signal?:AbortSignal) =>
+    apiFetch<AlphaReply<K>>('/alphaxiv/'+path,{ method:'POST',body:JSON.stringify(data),signal }),
+}

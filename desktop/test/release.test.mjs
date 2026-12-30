@@ -371,3 +371,13 @@ test('beta.17 explains the Ideas tab and library upgrade while beta.16 retains i
     } finally { await f.cleanup() }
   }
 })
+
+test('beta.18 identifies the alphaXiv preview and assistant quota', { skip: !hasDpkg }, async () => {
+  const f = await combinedFixture('2.8.0-beta.18')
+  try {
+    await prepareCombinedRelease(f.directory, f.options)
+    const notes = await fs.readFile(path.join(f.directory,'release-notes.md'),'utf8')
+    assert.match(notes, /Changes since 2\.8\.0-beta\.17.*alphaXiv/)
+    assert.match(notes, /assistant quota/)
+  } finally { await f.cleanup() }
+})

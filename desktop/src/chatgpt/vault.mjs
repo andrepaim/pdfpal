@@ -47,5 +47,6 @@ export function protectedVault(directory, storage, { platform = process.platform
       } catch { throw new Error('The saved connection could not be unlocked. Unlock your system credential store and reconnect in settings.') }
     },
     write,
+    async clear() { await fs.rm(filename, { force: true }) },
   }
 }

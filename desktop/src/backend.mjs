@@ -4,9 +4,11 @@ import { fileURLToPath } from 'node:url'
 import { agentModelId, loadConfig, saveAIModePreference, saveAgentBinary } from './dist/core/config.js'
 import { discoverAgent, refreshWindowsPath } from './dist/core/agent-discovery.js'
 import { bindDirectProvider } from './dist/core/ai.js'
-import { randomUUID } from 'node:crypto'
+import { createHash, randomUUID } from 'node:crypto'
 import { AgentService } from './dist/core/agents.js'
 
+import { databasePath } from './dist/core/locking.js'
+import { bindAlpha } from './dist/core/alphaxiv/auth.js'
 import { bindCloudVault } from './dist/sync/auth.js'
 const vaultPending = new Map()
 const directPending = new Map()
@@ -87,8 +89,17 @@ try {
   globalThis.pdfjsWorker = await import('pdfjs-dist/legacy/build/pdf.worker.mjs')
   const { startRuntime } = await import('./dist/server/runtime.js')
   config = loadConfig()
-  const vaultRequest=(action,value)=>new Promise((resolve,reject)=>{const id=randomUUID();const timer=setTimeout(()=>{vaultPending.delete(id);reject(new Error('Cloud credential storage timed out'))},15000);vaultPending.set(id,{resolve,reject,timer});process.parentPort.postMessage({type:'cloud-vault',id,action,value})})
+  const vaultRequest=(action,value,alphaLibrary)=>new Promise((resolve,reject)=>{const id=randomUUID();const timer=setTimeout(()=>{vaultPending.delete(id);reject(new Error('Cloud credential storage timed out'))},15000);vaultPending.set(id,{resolve,reject,timer});process.parentPort.postMessage({type:'cloud-vault',id,action,value,alphaLibrary})})
   bindCloudVault(config,{read:()=>vaultRequest('read'),write:value=>vaultRequest('write',value)})
+  const library = createHash('sha256').update(databasePath(config.dbPath)).digest('hex')
+  bindAlpha(config, {
+    vault: {
+      read: () => vaultRequest('read', undefined, library),
+      write: value => vaultRequest('write', value, library),
+      clear: () => vaultRequest('clear', undefined, library),
+    },
+    open: url => vaultRequest('authorize', url, library),
+  })
   bindDirectProvider(config,{invoke:(prompt,model,options)=>new Promise((resolve,reject)=>{const id=randomUUID();const timer=setTimeout(()=>{directPending.delete(id);process.parentPort.postMessage({type:'chatgpt-cancel'});reject(new Error('ChatGPT timed out. Your question can be retried explicitly.'))},310000);directPending.set(id,{resolve,reject,timer,onDelta:options?.onDelta});process.parentPort.postMessage({type:'chatgpt-generate',id,prompt,model,effort:options?.effort})})})
   const smoke = process.env.PDFPAL_M0_SMOKE === '1'
   if (smoke && process.env.PDFPAL_M2_FAILURE_FIXTURE === '1') throw Object.assign(new Error('Fixture occupied port'), { code: 'EADDRINUSE' })

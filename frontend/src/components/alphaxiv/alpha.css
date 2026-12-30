@@ -1,0 +1,123 @@
+.ax,
+.ax-list,
+.ax-intro,
+.ax article,
+.ax form {
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+  min-width: 0;
+}
+.ax {
+  min-height: 0;
+  overflow: auto;
+  padding: 2px 6px 10px 2px;
+  font-size: 12px;
+  color: var(--text);
+  line-height: 1.5;
+  overflow-wrap: anywhere;
+}
+.ax > * {
+  flex-shrink: 0;
+}
+.ax h3 {
+  font-size: 17px;
+  font-weight: 600;
+}
+.ax strong {
+  font-size: 14px;
+  font-weight: 600;
+}
+.ax p,
+.ax small {
+  margin: 0;
+  color: var(--muted);
+  font-size: 12px;
+}
+.ax button,
+.ax input:not([type='checkbox']),
+.ax select,
+.ax textarea {
+  border: 1px solid var(--border);
+  color: var(--text);
+  background: var(--bg);
+  font: inherit;
+  padding: 6px 10px;
+  border-radius: 7px;
+  max-width: 100%;
+  min-width: 0;
+}
+.ax button,
+.ax summary,
+.ax label:has(input[type='checkbox']) {
+  cursor: pointer;
+}
+.ax button {
+  align-self: flex-start;
+  font-weight: 500;
+}
+.ax button:disabled {
+  opacity: 0.55;
+  cursor: default;
+}
+.ax button.primary,
+.ax button[aria-pressed='true'] {
+  background: var(--accent-hover);
+  color: white;
+}
+.ax button:hover:not(:disabled) {
+  border-color: var(--accent);
+}
+.ax input:not([type='checkbox']),
+.ax textarea {
+  display: block;
+  width: 100%;
+  margin-top: 4px;
+}
+.ax textarea {
+  min-height: 74px;
+  resize: vertical;
+}
+.ax input[type='checkbox'] {
+  accent-color: var(--accent);
+  margin-right: 5px;
+  vertical-align: middle;
+}
+.ax-line {
+  display: flex;
+  align-items: center;
+  flex-wrap: wrap;
+  gap: 7px;
+}
+.ax-fill,
+.ax-line select {
+  flex: 1;
+}
+.ax-intro,
+.ax article {
+  border: 1px solid var(--border);
+  border-radius: 12px;
+  padding: 14px;
+}
+.ax article {
+  gap: 6px;
+}
+.ax-folders {
+  max-height: 150px;
+  overflow: auto;
+}
+.ax-folders label {
+  display: block;
+  padding: 4px;
+}
+.ax a {
+  color: var(--text);
+  text-decoration: underline;
+  text-decoration-color: var(--accent);
+  text-underline-offset: 3px;
+}
+.ax [role='alert'] {
+  border-left: 3px solid #e6a348;
+  padding: 5px 9px;
+  color: var(--text);
+}

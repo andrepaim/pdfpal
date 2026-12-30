@@ -64,7 +64,7 @@ test('excerptFromText truncates on a word boundary and adds an ellipsis', () => 
 })
 
 test('rewritePdfUrl removes tracking parameters and known paper paths', () => {
-  assert.equal(rewritePdfUrl('https://arxiv.org/abs/2401.0001v2?utm_source=x'), 'https://arxiv.org/pdf/2401.0001')
+  assert.equal(rewritePdfUrl('https://arxiv.org/abs/2401.0001v2?utm_source=x'), 'https://arxiv.org/pdf/2401.0001v2')
   assert.equal(rewritePdfUrl('https://aclanthology.org/2024.test/'), 'https://aclanthology.org/2024.test.pdf')
   assert.equal(rewritePdfUrl('https://example.com/paper.pdf?ref=home'), 'https://example.com/paper.pdf')
 })
